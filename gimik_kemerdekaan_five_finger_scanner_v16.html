@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Gimik Kemerdekaan MTD - Commandant Verification</title>
+<style>
+:root{
+  --bg:#020713;
+  --panel:rgba(3,17,34,.86);
+  --cyan:#55f5ff;
+  --blue:#0b7cff;
+  --red:#ed1c2e;
+  --white:#f7fbff;
+  --gold:#ffd84a;
+  --green:#42ffad;
+  --muted:#8ca6c6;
+  --scan:5000ms;
+}
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#020713;color:var(--white);font-family:Arial,Helvetica,sans-serif}
+body{
+  background:
+  radial-gradient(circle at 50% 42%,rgba(0,145,255,.17),transparent 33%),
+  radial-gradient(circle at 15% 20%,rgba(237,28,46,.08),transparent 28%),
+  radial-gradient(circle at 82% 75%,rgba(255,216,74,.07),transparent 28%),
+  linear-gradient(145deg,#01030a 0%,#041227 50%,#01040c 100%);
+}
+body:before{
+  content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;
+  background-image:linear-gradient(rgba(85,245,255,.065) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(85,245,255,.065) 1px,transparent 1px);
+  background-size:52px 52px;
+  transform:perspective(700px) rotateX(64deg) scale(1.7);
+  transform-origin:center 80%;
+  animation:grid 8s linear infinite;
+}
+@keyframes grid{to{background-position:0 52px,52px 0}}
+.scanlines{position:fixed;inset:0;z-index:50;pointer-events:none;opacity:.14;background:repeating-linear-gradient(to bottom,transparent 0,transparent 3px,rgba(255,255,255,.03) 4px)}
+#particles{position:fixed;inset:0;z-index:40;pointer-events:none;width:100%;height:100%}
+.corner{position:fixed;width:68px;height:68px;z-index:5;opacity:.55}
+.c1{left:24px;top:24px;border-left:2px solid var(--cyan);border-top:2px solid var(--cyan)}
+.c2{right:24px;top:24px;border-right:2px solid var(--cyan);border-top:2px solid var(--cyan)}
+.c3{left:24px;bottom:24px;border-left:2px solid var(--cyan);border-bottom:2px solid var(--cyan)}
+.c4{right:24px;bottom:24px;border-right:2px solid var(--cyan);border-bottom:2px solid var(--cyan)}
+.hud{position:fixed;top:19px;left:50%;transform:translateX(-50%);z-index:8;font-size:11px;letter-spacing:.28em;color:#7893b1;white-space:nowrap}
+.keys{position:fixed;right:22px;bottom:18px;z-index:9;font:11px Consolas,monospace;color:#58728d;letter-spacing:.06em}
+.logo{
+  position:fixed;left:28px;top:28px;z-index:10;width:82px;height:82px;
+  object-fit:contain;filter:drop-shadow(0 0 15px rgba(85,245,255,.25));
+}
+.logoFallback{
+  display:none;position:fixed;left:30px;top:31px;z-index:10;width:76px;height:76px;
+  border:1px solid rgba(85,245,255,.45);place-items:center;font-weight:900;color:var(--cyan);letter-spacing:.12em;
+}
+.screen{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:35px;
+  opacity:0;pointer-events:none;transform:scale(1.015);transition:opacity .55s ease,transform .55s ease;
+}
+.screen.active{opacity:1;pointer-events:auto;transform:scale(1)}
+.eyebrow{font-size:clamp(12px,1.2vw,18px);letter-spacing:.42em;color:var(--cyan);text-transform:uppercase;margin-bottom:12px}
+.small{font-size:12px;letter-spacing:.13em;color:var(--muted)}
+.btn{
+  margin-top:36px;min-width:300px;padding:15px 28px;cursor:pointer;color:white;font-weight:900;letter-spacing:.16em;
+  border:1px solid rgba(85,245,255,.75);background:linear-gradient(180deg,rgba(13,65,105,.65),rgba(2,19,38,.88));
+  box-shadow:0 0 28px rgba(85,245,255,.15),inset 0 0 20px rgba(85,245,255,.05)
+}
+.btn:hover{box-shadow:0 0 40px rgba(85,245,255,.26);transform:translateY(-2px)}
+.fadeup{animation:fadeup .9s ease both}
+@keyframes fadeup{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes pulse{0%,100%{opacity:.55;transform:scale(.98)}50%{opacity:1;transform:scale(1.03)}}
+
+/* INTRO */
+.intro{text-align:center;width:min(1160px,94vw)}
+.flag{
+  width:min(760px,82vw);height:185px;margin:0 auto 25px;position:relative;overflow:hidden;
+  border:1px solid rgba(85,245,255,.3);
+  clip-path:polygon(4% 0,96% 0,100% 16%,100% 84%,96% 100%,4% 100%,0 84%,0 16%);
+  box-shadow:0 0 60px rgba(40,165,255,.15),inset 0 0 45px rgba(85,245,255,.04);
+}
+.stripe{height:calc(100% / 14);width:120%;margin-left:-10%;transform:skewX(-17deg)}
+.stripe:nth-child(odd){background:linear-gradient(90deg,transparent 0%,#ed1c2e 12%,#ed1c2e 88%,transparent 100%)}
+.stripe:nth-child(even){background:linear-gradient(90deg,transparent 0%,#f8fbff 12%,#f8fbff 88%,transparent 100%)}
+.bluefield{position:absolute;left:0;top:0;bottom:0;width:39%;background:linear-gradient(145deg,#073b8f,#075dc4);display:flex;align-items:center;justify-content:center}
+.crescent{width:72px;height:72px;border-radius:50%;background:var(--gold);position:relative;transform:translateX(-25px);box-shadow:0 0 20px rgba(255,216,74,.45)}
+.crescent:after{content:"";position:absolute;width:59px;height:59px;border-radius:50%;background:#0754b5;left:20px;top:2px}
+.star14{position:absolute;margin-left:92px;width:78px;height:78px;filter:drop-shadow(0 0 10px rgba(255,216,74,.55));animation:pulse 1.8s ease-in-out infinite}
+.merdeka{
+  margin:0;font-size:clamp(58px,9vw,138px);line-height:.86;letter-spacing:.07em;font-weight:900;
+  background:linear-gradient(90deg,#fff,var(--cyan),#fff);-webkit-background-clip:text;color:transparent;
+}
+.introSub{margin-top:24px;font-size:clamp(17px,2vw,28px);font-weight:800;letter-spacing:.25em}
+
+/* PALM */
+.scanLayout{width:min(1850px,99.4vw);display:grid;grid-template-columns:minmax(760px,1.12fr) minmax(220px,0.30fr);gap:18px;align-items:center;justify-content:center}
+.scanner{
+  width:min(78vw,860px);
+  margin:0 auto;
+  height:min(94vh,1120px);cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;min-height:820px;position:relative;display:grid;place-items:center;overflow:hidden;
+  border:1px solid rgba(85,245,255,.55);background:linear-gradient(145deg,rgba(6,28,53,.8),rgba(1,9,19,.92));
+  box-shadow:0 0 52px rgba(30,170,255,.16),inset 0 0 55px rgba(85,245,255,.04);
+  clip-path:polygon(5% 0,95% 0,100% 5%,100% 95%,95% 100%,5% 100%,0 95%,0 5%);
+}
+.scanner:before,.scanner:after{content:"";position:absolute;inset:9%;border:1px solid rgba(85,245,255,.12);border-radius:50%;animation:spin 5s linear infinite}
+.scanner:after{inset:18%;animation-direction:reverse;animation-duration:7s}
+@keyframes spin{to{transform:rotate(360deg)}}
+.fingerprint-set{
+  position:relative;
+  width:min(94%,860px);
+  height:min(82vh,920px);
+  display:block;
+  padding:0;
+}
+.fp{
+  position:absolute;
+  border:1px solid rgba(85,245,255,.30);
+  background:linear-gradient(180deg,rgba(7,27,48,.55),rgba(2,10,19,.70));
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  box-shadow:inset 0 0 20px rgba(85,245,255,.03);
+  transition:.22s ease;
+  transform-origin:center bottom;
+}
+.fp svg{
+  width:82%;
+  height:82%;
+  fill:none;
+  stroke:rgba(85,245,255,.88);
+  stroke-width:2.2;
+  stroke-linecap:round;
+  filter:drop-shadow(0 0 9px rgba(85,245,255,.35));
+}
+.fp span{
+  position:absolute;
+  bottom:8px;
+  right:10px;
+  font:11px Consolas,monospace;
+  color:#6f92ad;
+  letter-spacing:.08em
+}
+
+/* Curved arrangement following the natural five-finger shape */
+.fp1{
+  left:4%;
+  bottom:18%;
+  width:21%;
+  height:44%;
+  transform:rotate(-28deg);
+}
+.fp2{
+  left:22%;
+  bottom:18%;
+  width:18%;
+  height:64%;
+  transform:rotate(-12deg);
+}
+.fp3{
+  left:41%;
+  bottom:16%;
+  width:18%;
+  height:82%;
+  transform:rotate(-2deg);
+}
+.fp4{
+  left:60%;
+  bottom:17%;
+  width:17%;
+  height:72%;
+  transform:rotate(8deg);
+}
+.fp5{
+  left:77%;
+  bottom:19%;
+  width:14%;
+  height:56%;
+  transform:rotate(18deg);
+}
+
+.fp.active{
+  border-color:rgba(85,245,255,.95);
+  box-shadow:0 0 22px rgba(85,245,255,.20),inset 0 0 28px rgba(85,245,255,.07);
+}
+.fp.scanned{
+  border-color:rgba(66,255,173,.90);
+  box-shadow:0 0 24px rgba(66,255,173,.16),inset 0 0 28px rgba(66,255,173,.06);
+}
+.fp.scanned svg{stroke:#42ffad}
+
+.five-scan-beam{
+  position:absolute;
+  left:2%;
+  right:2%;
+  height:5px;
+  top:10%;
+  opacity:0;
+  pointer-events:none;
+  background:linear-gradient(90deg,transparent,#55f5ff,#fff,#55f5ff,transparent);
+  box-shadow:0 0 24px #55f5ff,0 0 7px #fff;
+  transform:rotate(-4deg);
+}
+.scanning .five-scan-beam{
+  opacity:1;
+  animation:fiveBeam var(--scan) ease-in-out forwards;
+}
+@keyframes fiveBeam{
+  0%{top:10%}
+  50%{top:83%}
+  100%{top:10%}
+}
+.beam{display:none}
+.scanning .beam{display:none}
+@keyframes beam{0%{top:15%}50%{top:83%}100%{top:15%}}
+.scanner.waiting{animation:sensorPulse 1.6s ease-in-out infinite}
+.scanner.holding{box-shadow:0 0 75px rgba(85,245,255,.30),inset 0 0 70px rgba(85,245,255,.08)}
+.scanner.failed{animation:scanFail .35s ease 2}
+@keyframes sensorPulse{0%,100%{border-color:rgba(85,245,255,.38)}50%{border-color:rgba(85,245,255,.9)}}
+@keyframes scanFail{0%,100%{transform:translateX(0)}33%{transform:translateX(-7px)}66%{transform:translateX(7px)}}
+.mark i{position:absolute;width:64px;height:64px;border-color:var(--cyan);opacity:.85}
+.mark .tl{left:10%;top:8%;border-left:3px solid;border-top:3px solid}
+.mark .tr{right:10%;top:8%;border-right:3px solid;border-top:3px solid}
+.mark .bl{left:10%;bottom:8%;border-left:3px solid;border-bottom:3px solid}
+.mark .br{right:10%;bottom:8%;border-right:3px solid;border-bottom:3px solid}
+.status{display:flex;flex-direction:column;justify-content:center}
+.statusLabel{color:var(--cyan);letter-spacing:.34em;font-size:13px}
+.statusTitle{font-size:clamp(28px,2.9vw,54px);line-height:.98;margin:12px 0 15px;font-weight:900}
+.statusCopy{color:#bed2e7;line-height:1.6;font-size:clamp(12px,0.95vw,15px)}
+.progressShell{margin-top:29px;width:100%;max-width:500px;height:9px;border:1px solid rgba(85,245,255,.36);padding:2px;background:rgba(85,245,255,.04)}
+.progress{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--cyan),white);box-shadow:0 0 13px rgba(85,245,255,.7)}
+.scanning .progress{animation:progress var(--scan) linear forwards}
+@keyframes progress{to{width:100%}}
+.readout{margin-top:12px;min-height:18px;font:13px Consolas,monospace;color:#7893ad;letter-spacing:.06em}
+
+/* SCANNED */
+.scannedCard,.verifyDone{
+  text-align:center;width:min(900px,91vw);padding:62px 38px;background:rgba(2,18,33,.82);
+  border:1px solid rgba(85,245,255,.48);box-shadow:0 0 70px rgba(85,245,255,.12),inset 0 0 50px rgba(85,245,255,.04);
+  clip-path:polygon(4% 0,96% 0,100% 10%,100% 90%,96% 100%,4% 100%,0 90%,0 10%);
+}
+.scanIcon{
+  width:125px;height:125px;margin:0 auto 25px;border-radius:50%;border:3px solid var(--cyan);display:grid;place-items:center;
+  font-size:56px;color:var(--cyan);box-shadow:0 0 28px rgba(85,245,255,.25)
+}
+.bigScanned{font-size:clamp(65px,10vw,138px);line-height:.9;margin:0;color:var(--cyan);letter-spacing:.08em;text-shadow:0 0 30px rgba(85,245,255,.28)}
+.scannedSub{margin-top:23px;font-size:clamp(16px,2vw,27px);letter-spacing:.22em}
+
+/* VERIFYING */
+.verifyLayout{width:min(1220px,95vw);display:grid;grid-template-columns:.82fr 1.18fr;gap:35px;align-items:stretch}
+.identityPanel,.terminalPanel{
+  border:1px solid rgba(85,245,255,.35);background:rgba(2,14,29,.83);padding:28px;
+  box-shadow:inset 0 0 45px rgba(85,245,255,.035),0 0 35px rgba(0,130,255,.08)
+}
+.verifyHeader{font-size:13px;letter-spacing:.28em;color:var(--cyan);margin-bottom:26px}
+.avatar{
+  width:180px;height:210px;border:1px solid rgba(85,245,255,.45);margin:0 auto 25px;position:relative;display:grid;place-items:center;
+  background:radial-gradient(circle,rgba(85,245,255,.12),transparent 65%);
+  overflow:hidden;
+  box-shadow:0 0 28px rgba(85,245,255,.12), inset 0 0 20px rgba(85,245,255,.04);
+}
+.avatar img{
+  width:100%;height:100%;object-fit:cover;display:block;
+  filter:saturate(.92) contrast(1.04) brightness(.92);
+}
+.avatar:before{
+  content:"COMMANDANT ID";position:absolute;left:8px;top:7px;z-index:2;
+  font:10px Consolas,monospace;letter-spacing:.12em;color:#bdfaff;
+  background:rgba(0,10,20,.55);padding:3px 5px;
+}
+.avatar:after{content:"";position:absolute;left:0;right:0;height:2px;top:10%;background:var(--cyan);box-shadow:0 0 10px var(--cyan);animation:faceScan 2s ease-in-out infinite}
+@keyframes faceScan{0%,100%{top:12%}50%{top:86%}}
+.verifyRow{
+  display:grid;grid-template-columns:150px 1fr auto;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid rgba(85,245,255,.09);
+  font:13px Consolas,monospace
+}
+.verifyKey{color:#7e9ab8;letter-spacing:.08em}
+.verifyVal{color:#eaf7ff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.verifyState{color:#66829e;min-width:105px;text-align:right}
+.verifyState.ok{color:var(--green);text-shadow:0 0 12px rgba(66,255,173,.25)}
+.verifyState.work{color:var(--gold)}
+.terminalPanel{display:flex;flex-direction:column}
+.terminalTop{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;color:#7791ad;font:12px Consolas,monospace}
+.dots{display:flex;gap:7px}.dots i{display:block;width:8px;height:8px;border-radius:50%;background:#49627b}
+.terminal{
+  flex:1;min-height:350px;overflow:hidden;padding:18px;background:#010812;border:1px solid rgba(85,245,255,.12);
+  font:clamp(11px,1.05vw,14px)/1.55 Consolas,monospace;color:#77cfe0;
+}
+.line{white-space:pre-wrap}.line.ok{color:var(--green)}.line.warn{color:var(--gold)}.line.dim{color:#59748f}
+.loader{margin-top:19px;height:8px;border:1px solid rgba(85,245,255,.3);padding:2px}
+.loaderbar{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--cyan),var(--green));box-shadow:0 0 13px rgba(85,245,255,.45)}
+.verifyRunning .loaderbar{animation:verifybar 10s linear forwards}
+@keyframes verifybar{to{width:100%}}
+.verifyPercent{text-align:right;margin-top:8px;font:13px Consolas,monospace;color:var(--cyan)}
+
+/* VERIFIED */
+.verifyDone{border-color:rgba(66,255,173,.48);background:rgba(2,23,26,.8);box-shadow:0 0 75px rgba(66,255,173,.13)}
+.check{
+  width:132px;height:132px;margin:0 auto 25px;border-radius:50%;border:4px solid var(--green);display:grid;place-items:center;
+  font-size:70px;font-weight:900;color:var(--green);box-shadow:0 0 35px rgba(66,255,173,.3);animation:pop .5s cubic-bezier(.18,.85,.32,1.4)
+}
+@keyframes pop{from{transform:scale(.25);opacity:0}to{transform:scale(1);opacity:1}}
+.verifiedText{margin:0;font-size:clamp(62px,10vw,138px);line-height:.9;color:var(--green);letter-spacing:.09em;text-shadow:0 0 30px rgba(66,255,173,.3)}
+.verifiedName{margin-top:24px;font-size:clamp(20px,3vw,42px);font-weight:900;color:#fff}
+.verifiedRole{margin-top:10px;color:#a5efd1;letter-spacing:.2em;font-size:clamp(13px,1.4vw,18px)}
+
+/* FINAL */
+.final{text-align:center;width:min(1180px,94vw)}
+.finalLogo{width:130px;height:130px;object-fit:contain;margin-bottom:25px;filter:drop-shadow(0 0 22px rgba(85,245,255,.25))}
+.finalKicker{font-size:clamp(13px,1.5vw,20px);color:var(--gold);letter-spacing:.4em;margin-bottom:18px}
+.welcome{margin:0;font-size:clamp(48px,7.4vw,112px);line-height:.98;font-weight:900;letter-spacing:.035em}
+.commandant{margin-top:23px;font-size:clamp(27px,4vw,59px);font-weight:900;color:var(--cyan);text-shadow:0 0 27px rgba(85,245,255,.3)}
+.finalLine{width:min(700px,70vw);height:2px;margin:29px auto;background:linear-gradient(90deg,transparent,var(--red),white,var(--blue),var(--gold),transparent)}
+.finalSub{font-size:clamp(14px,1.6vw,22px);letter-spacing:.16em;color:#d3e4f5}
+.merdekaMini{margin-top:31px;font-size:clamp(18px,2.4vw,33px);font-weight:900;color:var(--gold);letter-spacing:.34em}
+
+@media(max-width:850px){
+  .fp1{left:3%;bottom:17%;width:24%;height:41%;transform:rotate(-25deg)}
+  .fp2{left:22%;bottom:18%;width:20%;height:60%;transform:rotate(-10deg)}
+  .fp3{left:42%;bottom:16%;width:19%;height:79%;transform:rotate(-2deg)}
+  .fp4{left:62%;bottom:17%;width:17%;height:68%;transform:rotate(7deg)}
+  .fp5{left:79%;bottom:20%;width:13%;height:51%;transform:rotate(16deg)}
+
+  .scanLayout,.verifyLayout{grid-template-columns:1fr;gap:18px}
+  .scanner{width:min(96vw,720px);height:72vh;min-height:560px}
+  .status{text-align:center;align-items:center}
+  .flag{height:140px}
+  .verifyLayout{height:88vh;overflow:auto}
+  .identityPanel,.terminalPanel{padding:18px}
+  .terminal{min-height:250px}
+  .logo{width:60px;height:60px}
+  .hud{display:none}
+}
+
+/* MONTAGE TRANSITION */
+.montageTransition{
+  text-align:center;
+  width:min(960px,92vw);
+  padding:58px 38px;
+  background:rgba(2,14,29,.84);
+  border:1px solid rgba(85,245,255,.44);
+  box-shadow:0 0 65px rgba(85,245,255,.12),inset 0 0 48px rgba(85,245,255,.04);
+  clip-path:polygon(4% 0,96% 0,100% 10%,100% 90%,96% 100%,4% 100%,0 90%,0 10%);
+}
+.montageKicker{
+  font-size:clamp(12px,1.3vw,18px);
+  letter-spacing:.38em;
+  color:var(--cyan);
+  margin-bottom:18px;
+}
+.montageTitle{
+  margin:0;
+  font-size:clamp(42px,6vw,88px);
+  line-height:.98;
+  font-weight:900;
+  letter-spacing:.045em;
+  color:#fff;
+  text-shadow:0 0 28px rgba(85,245,255,.18);
+}
+.montageSub{
+  margin-top:18px;
+  color:#9fb7cf;
+  font-size:clamp(12px,1.35vw,18px);
+  letter-spacing:.16em;
+}
+.montageLoaderShell{
+  width:min(720px,80vw);
+  height:14px;
+  margin:35px auto 0;
+  border:1px solid rgba(85,245,255,.42);
+  padding:3px;
+  background:rgba(85,245,255,.035);
+}
+.montageLoaderBar{
+  height:100%;
+  width:0%;
+  background:linear-gradient(90deg,var(--blue),var(--cyan),#fff,var(--green));
+  box-shadow:0 0 16px rgba(85,245,255,.55);
+}
+.montageRunning .montageLoaderBar{
+  animation:montageLoad 10s linear forwards;
+}
+@keyframes montageLoad{to{width:100%}}
+.montagePercent{
+  margin-top:13px;
+  font:13px Consolas,monospace;
+  color:var(--cyan);
+  letter-spacing:.12em;
+}
+.montageReady{
+  margin-top:22px;
+  min-height:22px;
+  font-size:clamp(13px,1.5vw,20px);
+  font-weight:900;
+  letter-spacing:.22em;
+  color:var(--gold);
+}
+
+</style>
+</head>
+<body>
+<canvas id="particles"></canvas>
+<div class="scanlines"></div>
+<div class="corner c1"></div><div class="corner c2"></div><div class="corner c3"></div><div class="corner c4"></div>
+
+<img id="mtdLogo" class="logo"
+     src="https://drive.google.com/thumbnail?id=1FUWT9fliZns26VWOsaEDgZb1IPbHqxwR&sz=w1000"
+     alt="Logo MTD"
+     onerror="this.style.display='none';document.getElementById('logoFallback').style.display='grid'">
+<div id="logoFallback" class="logoFallback">MTD</div>
+
+<div class="hud">MAKTAB TENTERA DIRAJA // NATIONAL CEREMONY INTERFACE</div>
+<div class="keys">ENTER = START • F = FULLSCREEN • R = RESET</div>
+<div id="audioBadge" style="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9;
+font:11px Consolas,monospace;letter-spacing:.08em;color:#58728d">AUDIO: READY</div>
+
+<!-- 1 INTRO -->
+<section id="intro" class="screen active">
+  <div class="intro">
+    <div class="flag fadeup">
+      <div class="stripe"></div><div class="stripe"></div><div class="stripe"></div><div class="stripe"></div>
+      <div class="stripe"></div><div class="stripe"></div><div class="stripe"></div><div class="stripe"></div>
+      <div class="stripe"></div><div class="stripe"></div><div class="stripe"></div><div class="stripe"></div>
+      <div class="stripe"></div><div class="stripe"></div>
+      <div class="bluefield">
+        <div class="crescent"></div>
+        <svg class="star14" viewBox="0 0 100 100" aria-label="Bintang pecah 14">
+          <polygon fill="#ffd84a"
+            points="50,5 54.1,34.5 69.5,9.7 62,38.1 85.2,20.9 69.1,44.5 96.4,36.1 72.1,50 96.4,63.9 69.1,55.5 85.2,79.1 62,61.9 69.5,90.3 54.1,65.5 50,95 45.9,65.5 30.5,90.3 38,61.9 14.8,79.1 30.9,55.5 3.6,63.9 27.9,50 3.6,36.1 30.9,44.5 14.8,20.9 38,38.1 30.5,9.7 45.9,34.5"/>
+        </svg>
+      </div>
+    </div>
+    <div class="eyebrow fadeup">MAJLIS SAMBUTAN BULAN KEBANGSAAN</div>
+    
+    <div class="introSub fadeup">MAKTAB TENTERA DIRAJA</div>
+    <button id="startBtn" class="btn">START</button>
+    <div class="small" style="margin-top:13px">SYSTEM STANDBY // READY FOR CEREMONY</div>
+  </div>
+</section>
+
+<!-- 2 PALM SCAN 5s -->
+<section id="scannerScreen" class="screen">
+  <div class="scanLayout">
+    <div id="scannerBox" class="scanner">
+      <div class="mark"><i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i></div>
+
+      <div class="fingerprint-set" aria-label="Five fingerprint scanner">
+        <div class="fp fp1" data-finger="1">
+          <svg viewBox="0 0 120 160" aria-hidden="true">
+            <path d="M60 14C34 14 17 35 17 63c0 19 8 34 18 47 9 12 15 22 17 36" />
+            <path d="M60 25C41 25 28 40 28 61c0 17 7 29 16 41 8 10 13 20 15 33" />
+            <path d="M60 37C47 37 38 47 38 61c0 14 6 24 13 34 7 9 11 18 13 28" />
+            <path d="M60 48C53 48 48 54 48 62c0 11 5 19 11 27 6 8 9 15 11 24" />
+            <path d="M74 42c8 8 12 18 12 31 0 14-5 27-12 39-6 10-9 20-10 30" />
+          </svg>
+          <span>01</span>
+        </div>
+        <div class="fp fp2" data-finger="2">
+          <svg viewBox="0 0 120 160" aria-hidden="true">
+            <path d="M60 10C31 10 14 34 14 65c0 20 8 37 19 50 10 12 17 24 20 38" />
+            <path d="M60 23C39 23 25 41 25 64c0 18 7 31 17 43 9 11 14 21 17 34" />
+            <path d="M60 36C46 36 36 48 36 64c0 15 6 26 14 36 7 9 12 18 14 30" />
+            <path d="M60 49C52 49 47 55 47 64c0 12 5 20 11 29 6 8 9 16 11 25" />
+            <path d="M76 40c9 9 13 20 13 34 0 16-6 30-13 42-6 10-9 21-10 32" />
+          </svg>
+          <span>02</span>
+        </div>
+        <div class="fp fp3" data-finger="3">
+          <svg viewBox="0 0 120 160" aria-hidden="true">
+            <path d="M60 7C29 7 11 32 11 66c0 22 9 39 21 54 10 13 18 25 21 39" />
+            <path d="M60 21C38 21 23 40 23 65c0 19 8 33 18 46 9 11 15 22 18 35" />
+            <path d="M60 35C45 35 34 48 34 65c0 16 7 27 15 38 8 10 12 19 15 31" />
+            <path d="M60 49C51 49 45 56 45 65c0 13 5 22 12 31 6 8 10 17 12 26" />
+            <path d="M77 39c10 9 14 22 14 36 0 17-6 31-14 45-6 10-10 21-11 33" />
+          </svg>
+          <span>03</span>
+        </div>
+        <div class="fp fp4" data-finger="4">
+          <svg viewBox="0 0 120 160" aria-hidden="true">
+            <path d="M60 12C32 12 15 35 15 64c0 20 8 35 19 49 10 12 16 23 19 37" />
+            <path d="M60 25C40 25 27 42 27 63c0 17 7 30 16 42 8 10 14 20 16 33" />
+            <path d="M60 38C47 38 38 49 38 63c0 14 6 24 13 34 7 9 11 18 13 29" />
+            <path d="M60 50C52 50 48 56 48 64c0 11 5 19 11 27 6 8 9 16 11 24" />
+            <path d="M75 42c8 8 12 19 12 32 0 15-5 28-12 40-6 10-9 20-10 31" />
+          </svg>
+          <span>04</span>
+        </div>
+        <div class="fp fp5" data-finger="5">
+          <svg viewBox="0 0 120 160" aria-hidden="true">
+            <path d="M60 17C36 17 20 37 20 63c0 18 7 32 17 45 9 11 14 21 17 34" />
+            <path d="M60 29C42 29 31 43 31 62c0 16 6 28 15 39 8 10 13 19 15 30" />
+            <path d="M60 41C48 41 40 50 40 62c0 13 5 22 12 31 6 8 10 16 12 26" />
+            <path d="M60 52C53 52 49 57 49 63c0 10 4 17 10 25 5 7 8 14 10 22" />
+            <path d="M73 45c7 7 10 16 10 28 0 13-5 25-11 36-5 9-8 18-9 28" />
+          </svg>
+          <span>05</span>
+        </div>
+        <div class="five-scan-beam"></div>
+      </div>
+
+<div style="position:absolute;bottom:22px;left:50%;transform:translateX(-50%);width:88%;text-align:center;
+                  font:12px Consolas,monospace;letter-spacing:.12em;color:#8fdce7;pointer-events:none">
+        PUT ALL YOUR FIVE FINGERPRINTS ON THE AREA • HOLD FOR 5 SECONDS
+      </div>
+    </div>
+    <div class="status">
+      <div class="statusLabel">BIOMETRIC AUTHORIZATION</div>
+      <div id="scanStatusTitle" class="statusTitle">TOUCH AND HOLD<br>SCAN AREA</div>
+      <div class="statusCopy">Put all your five fingerprints on the area and hold for 5 seconds. The five fingerprint symbols are visual guides to simulate a five-finger scan.</div>
+      <div class="progressShell"><div class="progress"></div></div>
+      <div id="scanReadout" class="readout">SENSOR READY // TOUCH SCAN AREA TO BEGIN</div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 SCANNED 5s -->
+<section id="scannedScreen" class="screen">
+  <div class="scannedCard">
+    <div class="scanIcon">⌁</div>
+    <h2 class="bigScanned">SCANNED</h2>
+    <div class="scannedSub">FIVE-FINGER DATA CAPTURED SUCCESSFULLY</div>
+    <div class="small" style="margin-top:17px;color:#8bdfe5">BIOMETRIC DATA SECURED // PREPARING VERIFICATION</div>
+  </div>
+</section>
+
+<!-- 4 VERIFYING 10s -->
+<section id="verifyingScreen" class="screen">
+  <div id="verifyLayout" class="verifyLayout">
+    <div class="identityPanel">
+      <div class="verifyHeader">IDENTITY VERIFICATION MATRIX</div>
+      <div class="avatar">
+        <img
+          src="https://drive.google.com/thumbnail?id=1W4otFgwDXu14aEHU3w4QflXFe07nwu5Z&sz=w1200"
+          alt="Commandant"
+          onerror="this.style.display='none'; this.parentElement.innerHTML += '<div style=&quot;color:#55f5ff;font:12px Consolas,monospace;letter-spacing:.1em;text-align:center;padding:20px&quot;>COMMANDANT IMAGE<br>NOT AVAILABLE</div>';">
+      </div>
+
+      <div class="verifyRow">
+        <div class="verifyKey">FINGERPRINT SET</div>
+        <div id="palmValue" class="verifyVal">MTD-FP-••••••</div>
+        <div id="statePalm" class="verifyState">WAITING</div>
+      </div>
+      <div class="verifyRow">
+        <div class="verifyKey">FINGERPRINT</div>
+        <div class="verifyVal">BIOMETRIC SIGNATURE MATCH</div>
+        <div id="stateFinger" class="verifyState">WAITING</div>
+      </div>
+      <div class="verifyRow">
+        <div class="verifyKey">NAME</div>
+        <div id="verifyName" class="verifyVal">BRIG JEN ABDUL AZIZ BIN ABDUL RAHMAN TUDM</div>
+        <div id="stateName" class="verifyState">WAITING</div>
+      </div>
+      <div class="verifyRow">
+        <div class="verifyKey">OLD PUTERA</div>
+        <div class="verifyVal">RMC / MTD ALUMNI RECORD</div>
+        <div id="stateOldPutera" class="verifyState">WAITING</div>
+      </div>
+      <div class="verifyRow">
+        <div class="verifyKey">APPOINTMENT</div>
+        <div class="verifyVal">NEW COMMANDANT</div>
+        <div id="stateAppointment" class="verifyState">WAITING</div>
+      </div>
+    </div>
+
+    <div class="terminalPanel">
+      <div class="terminalTop">
+        <span>COMMANDANT_AUTH://VERIFY.EXE</span>
+        <span class="dots"><i></i><i></i><i></i></span>
+      </div>
+      <div id="terminal" class="terminal"></div>
+      <div class="loader"><div class="loaderbar"></div></div>
+      <div id="verifyPercent" class="verifyPercent">VERIFYING 00%</div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 VERIFIED -->
+<section id="verifiedScreen" class="screen">
+  <div class="verifyDone">
+    <div class="check">✓</div>
+    <h2 class="verifiedText">VERIFIED</h2>
+    <div id="verifiedName" class="verifiedName">BRIG JEN ABDUL AZIZ BIN ABDUL RAHMAN TUDM</div>
+    <div class="verifiedRole">IDENTITY CONFIRMED • NEW COMMANDANT</div>
+  </div>
+</section>
+
+<!-- 6 FINAL -->
+<section id="finalScreen" class="screen">
+  <div class="final">
+    <img class="finalLogo" src="https://drive.google.com/thumbnail?id=1FUWT9fliZns26VWOsaEDgZb1IPbHqxwR&sz=w1000" alt="Logo MTD">
+    <div class="finalKicker">AUTHORIZATION COMPLETE</div>
+    <h2 class="welcome">WELCOME OUR<br>NEW COMMANDANT</h2>
+    <div id="finalName" class="commandant">BRIG JEN ABDUL AZIZ BIN ABDUL RAHMAN TUDM</div>
+    <div class="finalLine"></div>
+    <div class="finalSub">SERVE TO LEAD</div>
+    <div class="merdekaMini">MERDEKA!</div>
+  </div>
+</section>
+
+
+<!-- 7 MONTAGE TRANSITION -->
+<section id="montageScreen" class="screen">
+  <div id="montageTransition" class="montageTransition">
+    <div class="montageKicker">CEREMONY SEQUENCE COMPLETE</div>
+    <h2 class="montageTitle">PREPARING<br>MONTAGE</h2>
+    <div class="montageSub">INITIALIZING VISUAL PRESENTATION SEQUENCE</div>
+    <div class="montageLoaderShell"><div class="montageLoaderBar"></div></div>
+    <div id="montagePercent" class="montagePercent">LOADING 00%</div>
+    <div id="montageReady" class="montageReady"></div>
+  </div>
+</section>
+
+<script>
+/* ============================================================
+   UBAH NAMA KOMANDAN DI SINI SAHAJA
+   ============================================================ */
+const CONFIG = {
+  commandantName: "BRIG JEN ABDUL AZIZ BIN ABDUL RAHMAN TUDM",
+
+  palmScanDuration: 5000,       // 5 saat
+  scannedDisplayDuration: 5000, // 5 saat
+  verifyingDuration: 10000,     // 10 saat
+  verifiedDisplayDuration: 5000,// 5 saat sebelum final reveal
+  finalDisplayDuration: 3000,   // Welcome New Commandant dipaparkan 3 saat
+  montageLoadingDuration: 10000,// Loading transition ke video montaj: 10 saat
+
+  autoFullscreen: true
+};
+/* ============================================================ */
+
+document.documentElement.style.setProperty('--scan', CONFIG.palmScanDuration + 'ms');
+
+const screens = {
+  intro: document.getElementById('intro'),
+  scanner: document.getElementById('scannerScreen'),
+  scanned: document.getElementById('scannedScreen'),
+  verifying: document.getElementById('verifyingScreen'),
+  verified: document.getElementById('verifiedScreen'),
+  final: document.getElementById('finalScreen'),
+  montage: document.getElementById('montageScreen')
+};
+
+document.getElementById('verifyName').textContent = CONFIG.commandantName;
+document.getElementById('verifiedName').textContent = CONFIG.commandantName;
+document.getElementById('finalName').textContent = CONFIG.commandantName;
+
+const scannerBox = document.getElementById('scannerBox');
+const scanReadout = document.getElementById('scanReadout');
+const verifyLayout = document.getElementById('verifyLayout');
+const terminal = document.getElementById('terminal');
+const verifyPercent = document.getElementById('verifyPercent');
+const montageTransition = document.getElementById('montageTransition');
+const montagePercent = document.getElementById('montagePercent');
+const montageReady = document.getElementById('montageReady');
+
+const states = {
+  palm: document.getElementById('statePalm'),
+  finger: document.getElementById('stateFinger'),
+  name: document.getElementById('stateName'),
+  oldPutera: document.getElementById('stateOldPutera'),
+  appointment: document.getElementById('stateAppointment')
+};
+
+let running = false;
+let timers = [];
+let intervals = [];
+
+function show(el){
+  Object.values(screens).forEach(s=>s.classList.remove('active'));
+  el.classList.add('active');
+}
+function timeout(fn,ms){const t=setTimeout(fn,ms);timers.push(t);return t}
+function interval(fn,ms){const i=setInterval(fn,ms);intervals.push(i);return i}
+function clearAll(){
+  timers.forEach(clearTimeout); intervals.forEach(clearInterval);
+  timers=[];intervals=[];
+}
+async function fullscreen(){
+  if(!CONFIG.autoFullscreen)return;
+  try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen()}catch(e){}
+}
+
+let audioCtx = null;
+let masterGain = null;
+let compressor = null;
+let speechEnabled = true;
+let preferredVoice = null;
+
+function initAudio(){
+  try{
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if(!Ctx) return false;
+
+    if(!audioCtx){
+      audioCtx = new Ctx();
+
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = 0.68;
+
+      compressor = audioCtx.createDynamicsCompressor();
+      compressor.threshold.value = -18;
+      compressor.knee.value = 14;
+      compressor.ratio.value = 10;
+      compressor.attack.value = 0.003;
+      compressor.release.value = 0.16;
+
+      masterGain.connect(compressor);
+      compressor.connect(audioCtx.destination);
+    }
+
+    if(audioCtx.state === 'suspended'){
+      audioCtx.resume().catch(()=>{});
+    }
+    return true;
+  }catch(e){
+    return false;
+  }
+}
+
+function updateAudioBadge(msg, color){
+  const b = document.getElementById('audioBadge');
+  if(b){
+    b.textContent = msg;
+    if(color) b.style.color = color;
+  }
+}
+
+function initVoices(){
+  try{
+    if(!('speechSynthesis' in window)) return;
+    const voices = speechSynthesis.getVoices();
+    if(!voices || !voices.length) return;
+
+    const preferredNames = [
+      'Microsoft Zira',
+      'Microsoft Aria',
+      'Microsoft Jenny',
+      'Google UK English Female',
+      'Google US English',
+      'Samantha',
+      'Victoria',
+      'Karen'
+    ];
+
+    preferredVoice =
+      voices.find(v => preferredNames.some(name => v.name.includes(name))) ||
+      voices.find(v => /female|zira|aria|jenny|samantha|victoria|karen/i.test(v.name) && /en/i.test(v.lang)) ||
+      voices.find(v => /en/i.test(v.lang)) ||
+      voices[0];
+  }catch(e){}
+}
+if('speechSynthesis' in window){
+  initVoices();
+  window.speechSynthesis.onvoiceschanged = initVoices;
+}
+
+function speak(text, rate=0.82, pitch=0.88, volume=1.0){
+  try{
+    if(!speechEnabled) return;
+    if(!('speechSynthesis' in window)) return;
+
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = 'en-US';
+    utter.rate = rate;
+    utter.pitch = pitch;
+    utter.volume = volume;
+    if(preferredVoice) utter.voice = preferredVoice;
+
+    // cancel queued voice so prompt stays relevant
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(utter);
+  }catch(e){}
+}
+
+function unlockAudio(){
+  if(!initAudio()){
+    updateAudioBadge('AUDIO: NOT SUPPORTED', '#ff7c7c');
+    return;
+  }
+  updateAudioBadge('AUDIO: ON', '#42ffad');
+
+  const now = audioCtx.currentTime;
+  const o = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  o.frequency.value = 220;
+  g.gain.setValueAtTime(0.0001, now);
+  g.gain.exponentialRampToValueAtTime(0.001, now + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, now + 0.03);
+  o.connect(g);
+  g.connect(masterGain);
+  o.start(now);
+  o.stop(now + 0.03);
+
+  if('speechSynthesis' in window){
+    try{
+      const u = new SpeechSynthesisUtterance('');
+      window.speechSynthesis.speak(u);
+      window.speechSynthesis.cancel();
+    }catch(e){}
+  }
+}
+
+function synthTone(freq=240, duration=.08, volume=.08, type='sawtooth', delay=0, slideTo=null){
+  try{
+    if(!initAudio()) return;
+    const now = audioCtx.currentTime + delay;
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    const lp = audioCtx.createBiquadFilter();
+
+    o.type = type;
+    o.frequency.setValueAtTime(freq, now);
+    if(slideTo){
+      o.frequency.exponentialRampToValueAtTime(Math.max(35, slideTo), now + duration);
+    }
+
+    lp.type = 'lowpass';
+    lp.frequency.value = 2200;
+    lp.Q.value = 0.8;
+
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(volume, now + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+    o.connect(lp);
+    lp.connect(g);
+    g.connect(masterGain);
+
+    o.start(now);
+    o.stop(now + duration + 0.03);
+  }catch(e){}
+}
+
+function metallicNoise(duration=.09, volume=.04, delay=0, band=1700){
+  try{
+    if(!initAudio()) return;
+    const now = audioCtx.currentTime + delay;
+    const length = Math.max(1, Math.floor(audioCtx.sampleRate * duration));
+    const buffer = audioCtx.createBuffer(1, length, audioCtx.sampleRate);
+    const data = buffer.getChannelData(0);
+
+    for(let i=0;i<length;i++){
+      data[i] = (Math.random()*2 - 1) * (1 - i/length);
+    }
+
+    const src = audioCtx.createBufferSource();
+    const bp = audioCtx.createBiquadFilter();
+    const hp = audioCtx.createBiquadFilter();
+    const g = audioCtx.createGain();
+
+    bp.type = 'bandpass';
+    bp.frequency.value = band;
+    bp.Q.value = 2.2;
+
+    hp.type = 'highpass';
+    hp.frequency.value = 500;
+
+    g.gain.setValueAtTime(volume, now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+    src.buffer = buffer;
+    src.connect(bp);
+    bp.connect(hp);
+    hp.connect(g);
+    g.connect(masterGain);
+    src.start(now);
+  }catch(e){}
+}
+
+/* ===== ROBOTIC / CINEMATIC CUES ===== */
+function beep(freq=260,duration=.08,volume=.08,type='sawtooth'){
+  synthTone(freq,duration,volume,type);
+}
+
+function soundStart(){
+  synthTone(120,.26,.09,'sawtooth',0,180);
+  synthTone(180,.24,.08,'square',.08,260);
+  synthTone(260,.18,.06,'triangle',.20,340);
+  metallicNoise(.12,.03,.02,1400);
+}
+
+function soundPalmDetected(){
+  synthTone(190,.10,.07,'square',0,220);
+  synthTone(250,.10,.06,'sawtooth',.06,290);
+  metallicNoise(.06,.02,.03,1600);
+}
+
+function playScanPulse(){
+  synthTone(220,.07,.055,'square');
+  synthTone(300,.05,.04,'triangle',.02);
+  metallicNoise(.04,.018,.01,1900);
+}
+
+function soundScanningVoice(){
+  speak('Scanning', 0.80, 0.82, 1.0);
+}
+
+function playScanCompleted(){
+  synthTone(180,.12,.07,'triangle');
+  synthTone(260,.12,.07,'triangle',.11);
+  synthTone(360,.16,.08,'sine',.24,420);
+  metallicNoise(.10,.03,.20,1300);
+  speak('Scan complete', 0.78, 0.82, 1.0);
+}
+
+function soundScanCancelled(){
+  synthTone(240,.08,.07,'sawtooth',0,180);
+  synthTone(170,.12,.06,'square',.07,120);
+}
+
+function soundVerifyStart(){
+  synthTone(140,.24,.08,'sawtooth',0,240);
+  synthTone(210,.22,.07,'square',.10,320);
+  synthTone(280,.18,.05,'triangle',.22,360);
+  metallicNoise(.16,.03,.05,1200);
+}
+
+function playVerifyingTick(step=0){
+  const seq = [170, 205, 190, 230, 210, 250];
+  const base = seq[step % seq.length];
+  synthTone(base,.06,.04,'square');
+  metallicNoise(.028,.012,.015, 1500 + (step%4)*180);
+}
+
+function soundFieldVerified(index=0){
+  const base = 250 + (index * 26);
+  synthTone(base,.07,.055,'triangle');
+  synthTone(base+90,.11,.05,'sine',.06,base+120);
+}
+
+
+function soundVerified(){
+  synthTone(180,.18,.08,'triangle');
+  synthTone(260,.18,.08,'triangle',.14);
+  synthTone(390,.24,.09,'sine',.30,460);
+  metallicNoise(.18,.035,.24,1000);
+  speak('Verified', 0.76, 0.80, 1.0);
+}
+
+function soundFinalReveal(){
+  synthTone(110,.40,.08,'sawtooth',0,160);
+  synthTone(180,.36,.08,'triangle',.18,260);
+  synthTone(260,.34,.08,'sine',.36,420);
+  synthTone(420,.38,.08,'sine',.60,620);
+  metallicNoise(.18,.025,.12,900);
+  speak('Welcome sir', 0.78, 0.82, 1.0);
+}
+
+function hex(n=12){
+  const c='0123456789ABCDEF';let s='';
+  for(let i=0;i<n;i++)s+=c[Math.floor(Math.random()*c.length)];
+  return s;
+}
+function setState(el,text,type='work'){
+  el.textContent=text;el.className='verifyState '+type;
+}
+function addLine(text,cls=''){
+  const d=document.createElement('div');d.className='line '+cls;d.textContent=text;
+  terminal.appendChild(d);
+  while(terminal.children.length>17)terminal.removeChild(terminal.firstChild);
+  terminal.scrollTop=terminal.scrollHeight;
+}
+function resetStates(){
+  Object.values(states).forEach(x=>{x.textContent='WAITING';x.className='verifyState'});
+  terminal.innerHTML='';
+  verifyPercent.textContent='VERIFYING 00%';
+  verifyLayout.classList.remove('verifyRunning');
+}
+
+let palmHolding = false;
+let palmScanTimer = null;
+let palmReadoutTimer = null;
+
+function preparePalmScanner(){
+  clearAll();
+  show(screens.scanner);
+
+  scannerBox.classList.remove('scanning','holding','failed');
+  scannerBox.classList.add('waiting');
+  scannerBox.querySelectorAll('.fp').forEach(el=>el.classList.remove('active','scanned'));
+
+  const title = document.getElementById('scanStatusTitle');
+  title.innerHTML = 'TOUCH AND HOLD<br>SCAN AREA';
+
+  scanReadout.textContent = 'SENSOR READY // TOUCH SCAN AREA TO BEGIN';
+
+  const progress = scannerBox.parentElement.querySelector('.progress');
+  if(progress){
+    progress.style.animation = 'none';
+    progress.style.width = '0%';
+  }
+}
+
+function beginPalmHold(e){
+  if(!running || palmHolding || !screens.scanner.classList.contains('active')) return;
+  if(e){
+    e.preventDefault();
+    if(e.pointerType === 'mouse' && e.button !== 0) return;
+  }
+
+  palmHolding = true;
+  soundPalmDetected();
+  setTimeout(()=>soundScanningVoice(), 260);
+
+  scannerBox.classList.remove('waiting','failed');
+  scannerBox.classList.add('holding','scanning');
+
+  const title = document.getElementById('scanStatusTitle');
+  title.innerHTML = 'SCAN CONTACT<br>DETECTED';
+
+  const progress = scannerBox.parentElement.querySelector('.progress');
+  if(progress){
+    progress.style.animation = 'none';
+    progress.style.width = '0%';
+    void progress.offsetWidth;
+    progress.style.animation = `progress ${CONFIG.palmScanDuration}ms linear forwards`;
+  }
+
+  const scanMsgs=[
+    'SCAN CONTACT DETECTED...',
+    'CAPTURING FIVE-FINGER PATTERN...',
+    'MAPPING FIVE-FINGER PATTERN...',
+    'READING RIDGE PATTERNS...',
+    'LOCKING FIVE-FINGER SCAN SIGNATURE...'
+  ];
+  let si=0;
+  scanReadout.textContent=scanMsgs[0];
+
+  palmReadoutTimer = setInterval(()=>{
+    if(!palmHolding) return;
+    si=(si+1)%scanMsgs.length;
+    scanReadout.textContent=scanMsgs[si]+' ['+hex(10)+']';
+    playScanPulse();
+  },950);
+
+  palmScanTimer = setTimeout(()=>{
+    if(!palmHolding) return;
+
+    palmHolding = false;
+    clearInterval(palmReadoutTimer);
+    palmReadoutTimer = null;
+    palmScanTimer = null;
+
+    scannerBox.classList.remove('scanning','holding');
+    scannerBox.querySelectorAll('.fp').forEach(el=>{
+      el.classList.remove('active');
+      el.classList.add('scanned');
+    });
+    playScanCompleted();
+
+    show(screens.scanned);
+    burst(55);
+
+    timeout(()=>{
+      startVerification();
+    },CONFIG.scannedDisplayDuration);
+
+  },CONFIG.palmScanDuration);
+}
+
+function cancelPalmHold(e){
+  if(e) e.preventDefault();
+  if(!palmHolding) return;
+
+  palmHolding = false;
+  if(palmScanTimer) clearTimeout(palmScanTimer);
+  if(palmReadoutTimer) clearInterval(palmReadoutTimer);
+  palmScanTimer = null;
+  palmReadoutTimer = null;
+
+  scannerBox.classList.remove('scanning','holding');
+  scannerBox.classList.add('failed');
+
+  const title = document.getElementById('scanStatusTitle');
+  title.innerHTML = 'CONTACT REMOVED<br>SCAN CANCELLED';
+  scanReadout.textContent = 'SCAN INTERRUPTED // TOUCH SCAN AREA AGAIN';
+
+  const progress = scannerBox.parentElement.querySelector('.progress');
+  if(progress){
+    progress.style.animation='none';
+    progress.style.width='0%';
+  }
+
+  soundScanCancelled();
+
+  setTimeout(()=>{
+    scannerBox.classList.remove('failed');
+    scannerBox.classList.add('waiting');
+    title.innerHTML='TOUCH AND HOLD<br>SCAN AREA';
+    scanReadout.textContent='SENSOR READY // TOUCH SCAN AREA TO BEGIN';
+  },900);
+}
+
+function begin(){
+  if(running)return;
+  unlockAudio();
+  soundStart();
+  running=true;
+  clearAll();
+  fullscreen();
+  preparePalmScanner();
+}
+
+scannerBox.addEventListener('contextmenu', e => e.preventDefault());
+scannerBox.addEventListener('dragstart', e => e.preventDefault());
+scannerBox.addEventListener('selectstart', e => e.preventDefault());
+
+function lightAllFingerprints(on=true){
+  scannerBox.querySelectorAll('.fp').forEach(el=>{
+    el.classList.toggle('active', on);
+  });
+}
+
+function clearFingerprints(){
+  scannerBox.querySelectorAll('.fp').forEach(el=>{
+    el.classList.remove('active');
+  });
+}
+
+/* Touchscreen mode: one touch anywhere inside scan area starts the scan.
+   The five fingerprint symbols are dummy visual markers only. */
+scannerBox.addEventListener('touchstart', e=>{
+  e.preventDefault();
+  if(palmHolding) return;
+  lightAllFingerprints(true);
+  beginPalmHold({
+    preventDefault(){},
+    pointerType:'touch',
+    button:0
+  });
+},{passive:false});
+
+scannerBox.addEventListener('touchmove', e=>{
+  e.preventDefault();
+},{passive:false});
+
+function endTouchSimple(e){
+  e.preventDefault();
+  clearFingerprints();
+  if(palmHolding){
+    cancelPalmHold({
+      preventDefault(){},
+      pointerType:'touch'
+    });
+  }
+}
+scannerBox.addEventListener('touchend', endTouchSimple, {passive:false});
+scannerBox.addEventListener('touchcancel', endTouchSimple, {passive:false});
+
+/* Desktop/laptop fallback for rehearsal:
+   click & hold anywhere inside scan area simulates the full scan. */
+scannerBox.addEventListener('pointerdown', e=>{
+  if(e.pointerType === 'touch') return;
+  lightAllFingerprints(true);
+  beginPalmHold(e);
+});
+scannerBox.addEventListener('pointerup', e=>{
+  if(e.pointerType === 'touch') return;
+  clearFingerprints();
+  cancelPalmHold(e);
+});
+scannerBox.addEventListener('pointercancel', e=>{
+  if(e.pointerType === 'touch') return;
+  clearFingerprints();
+  cancelPalmHold(e);
+});
+scannerBox.addEventListener('pointerleave', e=>{
+  if(e.pointerType === 'touch') return;
+  if(palmHolding){
+    clearFingerprints();
+    cancelPalmHold(e);
+  }
+});
+
+function startVerification(){
+  resetStates();
+  show(screens.verifying);
+  void verifyLayout.offsetWidth;
+  verifyLayout.classList.add('verifyRunning');
+
+  addLine('> boot biometric verification module...', 'dim');
+  addLine('> secure channel established // MTD-COMMAND-NET', 'ok');
+  addLine('> loading encrypted palm dataset...');
+  soundVerifyStart();
+  playVerifyingTick(0);
+
+  const start=Date.now();
+  let verifyStep = 0;
+  const percentTimer=interval(()=>{
+    const elapsed=Date.now()-start;
+    const p=Math.min(99,Math.floor((elapsed/CONFIG.verifyingDuration)*100));
+    verifyPercent.textContent='VERIFYING '+String(p).padStart(2,'0')+'%';
+    if(Math.random()>.45)addLine('0x'+hex(6)+'  :: checksum '+hex(8)+'  :: packet verified','dim');
+    playVerifyingTick(verifyStep++);
+  },430);
+
+  /* scripted identity verification */
+  timeout(()=>{
+    setState(states.palm,'ANALYSING','work');
+    document.getElementById('palmValue').textContent='MTD-FP-'+hex(8);
+    addLine('> FINGERPRINT_SET :: matching five-finger biometric pattern...');
+  },900);
+
+  timeout(()=>{
+    setState(states.palm,'VERIFIED','ok');
+    addLine('✓ FINGERPRINT_SET :: five-finger biometric pattern VERIFIED','ok');
+    soundFieldVerified(0);
+
+  },2400);
+
+  timeout(()=>{
+    setState(states.finger,'ANALYSING','work');
+    addLine('> FINGERPRINT :: comparing ridge signature...');
+  },2800);
+
+  timeout(()=>{
+    setState(states.finger,'VERIFIED','ok');
+    addLine('✓ FINGERPRINT :: signature MATCHED','ok');
+    soundFieldVerified(1);
+
+  },4300);
+
+  timeout(()=>{
+    setState(states.name,'SEARCHING','work');
+    addLine('> NAME_RECORD :: querying personnel identity...');
+    addLine('> candidate :: '+CONFIG.commandantName);
+  },4700);
+
+  timeout(()=>{
+    setState(states.name,'VERIFIED','ok');
+    addLine('✓ NAME_RECORD :: '+CONFIG.commandantName+' VERIFIED','ok');
+    soundFieldVerified(2);
+  },6100);
+
+  timeout(()=>{
+    setState(states.oldPutera,'SEARCHING','work');
+    addLine('> OLD_PUTERA :: cross-checking RMC / MTD alumni record...');
+  },6500);
+
+  timeout(()=>{
+    setState(states.oldPutera,'VERIFIED','ok');
+    addLine('✓ OLD_PUTERA :: ALUMNI STATUS VERIFIED','ok');
+    soundFieldVerified(3);
+
+  },7700);
+
+  timeout(()=>{
+    setState(states.appointment,'CHECKING','work');
+    addLine('> APPOINTMENT :: checking current command authorization...');
+  },8000);
+
+  timeout(()=>{
+    setState(states.appointment,'VERIFIED','ok');
+    addLine('✓ APPOINTMENT :: NEW COMMANDANT VERIFIED','ok');
+    soundFieldVerified(4);
+
+    addLine('> generating authorization token '+hex(16)+'...', 'dim');
+  },9000);
+
+  timeout(()=>{
+    intervals.forEach(clearInterval);intervals=[];
+    verifyPercent.textContent='VERIFICATION 100%';
+    addLine('✓ ALL IDENTITY PARAMETERS VERIFIED','ok');
+    addLine('✓ ACCESS GRANTED // AUTHORIZATION COMPLETE','ok');
+    soundVerified();
+
+    timeout(()=>{
+      /* PHASE 4 - VERIFIED */
+      show(screens.verified);
+      burst(100);
+
+      timeout(()=>{
+        /* PHASE 5 - FINAL */
+        show(screens.final);
+        soundFinalReveal();
+        burst(220);
+        ambient=true;animate();
+
+        timeout(()=>{
+          startMontageTransition();
+        },CONFIG.finalDisplayDuration);
+
+      },CONFIG.verifiedDisplayDuration);
+
+    },500);
+
+  },CONFIG.verifyingDuration);
+}
+
+
+function startMontageTransition(){
+  show(screens.montage);
+
+  montageTransition.classList.remove('montageRunning');
+  montagePercent.textContent='LOADING 00%';
+  montageReady.textContent='';
+
+  const bar = montageTransition.querySelector('.montageLoaderBar');
+  if(bar){
+    bar.style.animation='none';
+    bar.style.width='0%';
+    void bar.offsetWidth;
+    bar.style.animation=`montageLoad ${CONFIG.montageLoadingDuration}ms linear forwards`;
+  }
+
+  void montageTransition.offsetWidth;
+  montageTransition.classList.add('montageRunning');
+
+  const start = Date.now();
+  const loadingTimer = interval(()=>{
+    const elapsed = Date.now()-start;
+    const p = Math.min(100, Math.floor((elapsed/CONFIG.montageLoadingDuration)*100));
+    montagePercent.textContent='LOADING '+String(p).padStart(2,'0')+'%';
+
+    if(p >= 100){
+      clearInterval(loadingTimer);
+      montagePercent.textContent='LOADING 100%';
+      montageReady.textContent='MONTAGE READY';
+      burst(70);
+    }
+  },100);
+}
+
+function reset(){
+  running=false;clearAll();ambient=false;particles=[];
+  palmHolding=false;
+  if(palmScanTimer) clearTimeout(palmScanTimer);
+  if(palmReadoutTimer) clearInterval(palmReadoutTimer);
+  palmScanTimer=null;
+  palmReadoutTimer=null;
+  scannerBox.classList.remove('scanning','holding','waiting','failed');
+  scannerBox.querySelectorAll('.fp').forEach(el=>el.classList.remove('active','scanned'));
+  resetStates();
+  ctx.clearRect(0,0,W,H);
+  show(screens.intro);
+}
+
+document.getElementById('startBtn').addEventListener('click',begin);
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter')begin();
+  if(e.key.toLowerCase()==='r')reset();
+  if(e.key.toLowerCase()==='f'){
+    if(!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});
+    else document.exitFullscreen().catch(()=>{});
+  }
+});
+
+/* PARTICLES */
+const canvas=document.getElementById('particles'),ctx=canvas.getContext('2d');
+let W=0,H=0,particles=[],raf=null,ambient=false,counter=0;
+const colors=['#ed1c2e','#f8fbff','#0b7cff','#ffd84a','#55f5ff'];
+
+function resize(){
+  W=window.innerWidth;H=window.innerHeight;
+  canvas.width=W*devicePixelRatio;canvas.height=H*devicePixelRatio;
+  canvas.style.width=W+'px';canvas.style.height=H+'px';
+  ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+}
+window.addEventListener('resize',resize);resize();
+
+function particle(x=W/2,y=H*.47,strong=false){
+  const a=Math.random()*Math.PI*2,s=(strong?4:1.2)+Math.random()*(strong?8:2.8);
+  return{x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-(strong?2.5:0),g:.05+Math.random()*.05,life:1,
+         decay:.006+Math.random()*.012,size:2+Math.random()*4,color:colors[Math.floor(Math.random()*colors.length)],
+         rot:Math.random()*Math.PI,vr:(Math.random()-.5)*.24};
+}
+function burst(n=100){for(let i=0;i<n;i++)particles.push(particle());animate()}
+function animate(){
+  if(raf)return;
+  function loop(){
+    raf=requestAnimationFrame(loop);
+    ctx.clearRect(0,0,W,H);
+    if(ambient && ++counter%8===0){
+      let p=particle(Math.random()*W,H+10,false);p.vy=-(1.4+Math.random()*2.2);p.g=-.002;p.decay=.0035;particles.push(p);
+    }
+    for(let i=particles.length-1;i>=0;i--){
+      const p=particles[i];p.vy+=p.g;p.x+=p.vx;p.y+=p.vy;p.life-=p.decay;p.rot+=p.vr;
+      ctx.save();ctx.globalAlpha=Math.max(0,p.life);ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.fillStyle=p.color;
+      ctx.fillRect(-p.size/2,-p.size/2,p.size*1.5,p.size);ctx.restore();
+      if(p.life<=0||p.y>H+80||p.x<-80||p.x>W+80)particles.splice(i,1);
+    }
+    if(!ambient && particles.length===0){cancelAnimationFrame(raf);raf=null}
+  }
+  loop();
+}
+</script>
+</body>
+</html>
